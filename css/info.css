@@ -299,3 +299,16 @@ html[lang="en"] .i18n-block[lang="fr"],
 html[lang="fr"] .i18n-block[lang="en"] {
 	display: none;
 }
+
+/* Narrow screens: keep the title clear of the top-right buttons. */
+@media (max-width: 600px) {
+	#st-trigger-effects + div h1 {
+		/* The title sits in a table cell next to the 30%-wide Menu cell. */
+		max-width: calc(70vw - 104px);
+		font-size: 1.1em;
+		line-height: 2;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+}

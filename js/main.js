@@ -410,7 +410,9 @@ function fitCamera(bounds) {
 		// A bounding sphere is loose for flat maps: frame those tighter,
 		// tall maps (relief as big as the grid) less so.
 		tall = Math.min(1, halfY / Math.max(1, bounds.halfX, bounds.halfZ)),
-		dist = radius / Math.sin(Math.atan(fit)) * (0.75 + 0.35 * tall),
+		// Portrait screens: the sphere's width is the limit, so keep it whole.
+		tight = camera.aspect < 1 ? 1 : 0.75 + 0.35 * tall,
+		dist = radius / Math.sin(Math.atan(fit)) * tight,
 		dir = new THREE.Vector3(0, 0.55, 0.84).normalize();
 
 	controls.target.set(0, centerY, 0);
