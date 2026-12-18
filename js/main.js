@@ -462,11 +462,15 @@ function renderText(text, label) {
 	try {
 		map = parseFDF(text);
 		t1 = performance.now();
+		// Valid input with nothing to draw clears the scene, like before.
+		// (Only a failed build below keeps the current map.)
 		if (map.rows === 0 || map.cols === 0) {
+			deletefdf();
 			setStatus('status.empty');
 			return;
 		}
 		if (map.rows * map.cols < 2) {
+			deletefdf();
 			setStatus('status.tooSmall');
 			return;
 		}
