@@ -134,15 +134,36 @@ function deletefdf() {
 function EmptyData() {
 	var file = document.getElementById('filefdf');
 	file.value = '';
-	file.placeholder = '';
-	setStatus('');
+	setPlaceholder(null);
+	setStatus(null);
 }
 
-function setStatus(text) {
-	var el = document.getElementById('fdf-status');
-	if (el)
-		el.textContent = text;
+/*
+ * Status line and textarea placeholder are stored as translation keys so
+ * they can be shown again in the other language (see js/i18n.js).
+ */
+var statusMsg = null, placeholderMsg = null;
+
+function setStatus(key, vars) {
+	statusMsg = key ? { key: key, vars: vars } : null;
+	showMessages();
 }
+
+function setPlaceholder(msg) {
+	placeholderMsg = msg;
+	showMessages();
+}
+
+function showMessages() {
+	var el = document.getElementById('fdf-status'),
+		file = document.getElementById('filefdf');
+	if (el)
+		el.textContent = statusMsg ? I18N.t(statusMsg.key, statusMsg.vars) : '';
+	if (file)
+		file.placeholder = placeholderMsg ? I18N.t(placeholderMsg.key, placeholderMsg.vars) : '';
+}
+
+I18N.onChange(showMessages);
 
 /*
  * Parse an fdf text in one pass.
@@ -422,7 +443,7 @@ function renderText(text, label) {
 
 	deletefdf();
 	if (map.rows === 0 || map.cols === 0) {
-		setStatus('Nothing to render: no data.');
+		setStatus('status.empty');
 		return;
 	}
 	mesh = buildMesh(map);
@@ -430,11 +451,15 @@ function renderText(text, label) {
 	var t2 = performance.now();
 	fitCamera(mesh.userData.bounds);
 
-	var msg = (label ? label + ': ' : '') + map.rows + ' x ' + map.cols +
-		' | parse ' + (t1 - t0).toFixed(1) + ' ms, build ' + (t2 - t1).toFixed(1) + ' ms';
-	setStatus(msg);
+	setStatus('status.done', {
+		label: label,
+		rows: map.rows,
+		cols: map.cols,
+		parse: (t1 - t0).toFixed(1),
+		build: (t2 - t1).toFixed(1)
+	});
 	if (window.console)
-		console.log('[fdf] ' + msg);
+		console.log('[fdf] ' + document.getElementById('fdf-status').textContent);
 }
 
 /*
@@ -443,11 +468,11 @@ function renderText(text, label) {
 function renderfdf() {
 	var file = document.getElementById('filefdf');
 	if (file.value)
-		renderText(file.value, 'textarea');
-	else if (file.placeholder)
-		setStatus(file.placeholder + ' (already rendered)');
+		renderText(file.value, { key: 'status.textarea' });
+	else if (placeholderMsg)
+		setStatus('status.already', { text: placeholderMsg });
 	else
-		setStatus('Paste fdf data in the Data box first.');
+		setStatus('status.paste');
 }
 
 /*
@@ -458,8 +483,9 @@ var INLINE_LIMIT = 50000;
 
 function loadModel(name) {
 	var file = document.getElementById('filefdf'),
+		label = { key: 'model.' + name },
 		t0 = performance.now();
-	setStatus('Loading ' + name + '...');
+	setStatus('status.loading', { name: label });
 	fetch('models/' + name + '.fdf')
 		.then(function (res) {
 			if (!res.ok)
@@ -470,15 +496,14 @@ function loadModel(name) {
 			var fetchMs = (performance.now() - t0).toFixed(0);
 			if (text.length <= INLINE_LIMIT) {
 				file.value = text;
-				file.placeholder = '';
+				setPlaceholder(null);
 			} else {
 				file.value = '';
-				file.placeholder = name + '.fdf (' + Math.round(text.length / 1024) + ' KB, not shown)';
+				setPlaceholder({ key: 'placeholder.big', vars: { name: name, kb: Math.round(text.length / 1024) } });
 			}
-			renderText(text, name + ' (fetch ' + fetchMs + ' ms)');
+			renderText(text, { key: 'status.fetched', vars: { name: label, ms: fetchMs } });
 		})
 		.catch(function (err) {
-			setStatus('Could not load ' + name + ': ' + err.message +
-				'. Open the page through a web server, not file://');
+			setStatus('status.error', { name: label, error: err.message });
 		});
 }

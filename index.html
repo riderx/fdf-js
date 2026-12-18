@@ -5,7 +5,7 @@
 	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"> 
 	<meta name="viewport" content="width=device-width, initial-scale=1.0"> 
 	<title>FDF JS</title>
-	<meta name="description" content="Project fil de fer en javascript et threejs" />
+	<meta name="description" content="FDF (fil de fer): EPITECH wireframe project in JavaScript and Three.js" />
 	<meta name="keywords" content="fdf, martin, donadieu, javascript, 3d, css3, smooth, epitech" />
 	<meta name="author" content="Martin donadieu fdf v01" />
 	<link rel="shortcut icon" href="../favicon.ico">
@@ -14,6 +14,7 @@
 	<link rel="stylesheet" type="text/css" href="css/icons.css" />
 	<link rel="stylesheet" type="text/css" href="css/component.css" />
 	<link rel="stylesheet" type="text/css" href="css/info.css" />
+	<script src="js/i18n.js"></script>
 	<script src="js/vendor/modernizr.custom.js"></script>
 	<script src="js/threejs/three73.min.js"></script>
 	<script src="js/threejs/avanced/controls/OrbitControls.js"></script>
@@ -21,25 +22,25 @@
 <body>
 	<div id="st-container" class="st-container">
 		<nav class="st-menu st-effect-11" id="menu-11">
-			<h2 class="icon icon-lab">Upload File</h2>
+			<h2 class="icon icon-lab" data-i18n="menu.title">Upload file</h2>
 			<ul>
-				<li><a class="icon icon-data" href="#">Data <textarea id = "filefdf" style="width:55%;" rows="1"></textarea></a>
+				<li><a class="icon icon-data" href="#"><span data-i18n="menu.data">Data</span> <textarea id = "filefdf" style="width:55%;" rows="1"></textarea></a>
 				</li>
 				<li>
-					<button class="codrops-top clearfix" onclick="renderfdf()">Render</button></li>
-					<li><button class="codrops-top clearfix" onclick="EmptyData();deletefdf()">Remove</button></li>
-					<li><button class="codrops-top clearfix" onclick="toggleSurface()">Surface on/off</button></li>
-					<li><a class="icon icon-wallet" href="#">Basic examples</a></li>
-					<li><button class="codrops-top clearfix" onclick="loadModel('basic')">Basic</button></li>
-					<li><button class="codrops-top clearfix" onclick="loadModel('basicxxl')">Basic XXL</button></li>
-					<li><button class="codrops-top clearfix" onclick="loadModel('basic_color')">Basic color</button></li>
-					<li><button class="codrops-top clearfix" onclick="loadModel('42colors')">42 + colors</button></li>
-					<li><button class="codrops-top clearfix" onclick="loadModel('valley')">Valley</button></li>
-					<li><a class="icon icon-photo" href="#">Images</a></li>
-					<li><button class="codrops-top clearfix" onclick="loadModel('ski')">ski</button></li>
-					<li><button class="codrops-top clearfix" onclick="loadModel('bethoven')">Beethoven</button></li>
-					<li><button class="codrops-top clearfix" onclick="loadModel('vase')">Vase</button></li>
-					<li><a class="codrops-bottom" href="https://github.com/riderx/fdf-js">See in Github</a></li>
+					<button class="codrops-top clearfix" onclick="renderfdf()" data-i18n="menu.render">Render</button></li>
+					<li><button class="codrops-top clearfix" onclick="EmptyData();deletefdf()" data-i18n="menu.remove">Remove</button></li>
+					<li><button class="codrops-top clearfix" onclick="toggleSurface()" data-i18n="menu.surface">Surface on/off</button></li>
+					<li><a class="icon icon-wallet" href="#"><span data-i18n="menu.examples">Basic examples</span></a></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('basic')" data-i18n="model.basic">Basic</button></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('basicxxl')" data-i18n="model.basicxxl">Basic XXL</button></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('basic_color')" data-i18n="model.basic_color">Basic color</button></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('42colors')" data-i18n="model.42colors">42 + colors</button></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('valley')" data-i18n="model.valley">Valley</button></li>
+					<li><a class="icon icon-photo" href="#"><span data-i18n="menu.images">Images</span></a></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('ski')" data-i18n="model.ski">Ski</button></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('bethoven')" data-i18n="model.bethoven">Beethoven</button></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('vase')" data-i18n="model.vase">Vase</button></li>
+					<li><a class="codrops-bottom" href="https://github.com/riderx/fdf-js" data-i18n="menu.github">See on GitHub</a></li>
 
 				</ul>
 			</nav>
@@ -50,10 +51,10 @@
 					<div class="st-content-inner"><!-- extra div for emulating position:fixed of the menu -->
 						<!-- Top Navigation -->
 						<div class="codrops-top clearfix" style="display:table-cell;width:30%;" id="st-trigger-effects">
-							<button data-effect="st-effect-11">Menu</button>
+							<button data-effect="st-effect-11" data-i18n="menu.open">Menu</button>
 						</div>
 						<div style="vertical-align:middle;display:table-cell;">
-						<h1 style="margin-top: 0px;">Fil de fer en Js <span>par Martin DONADIEU</span></h1>
+						<h1 style="margin-top: 0px;" data-i18n-html="header.title">Wireframe in JS <span>by Martin DONADIEU</span></h1>
 						<div id="fdf-status" style="position:fixed;left:8px;bottom:8px;z-index:2;color:#ddd;font:12px/1.4 monospace;pointer-events:none;"></div>
 						</div>
 						<div class="main clearfix" >
@@ -64,20 +65,24 @@
 				</div><!-- /st-content -->
 			</div><!-- /st-pusher -->
 		</div><!-- /st-container -->
-		<button id="info-btn" class="info-btn" type="button" title="About this project (i)" aria-haspopup="dialog">Info</button>
+		<div class="top-actions">
+			<button id="lang-btn" class="info-btn" type="button" onclick="I18N.toggle()" data-i18n="lang.button" data-i18n-title="lang.buttonTitle">FR</button>
+			<button id="info-btn" class="info-btn" type="button" aria-haspopup="dialog" data-i18n="info.open" data-i18n-title="info.openTitle">Info</button>
+		</div>
 
 		<dialog id="info-dialog" class="info-dialog" aria-labelledby="info-title">
 			<div class="info-head">
-				<h2 id="info-title">FDF JS <small>Fil de fer in the browser &middot; Martin Donadieu, EPITECH promo 2017</small></h2>
-				<button class="info-close" type="button" aria-label="Close">&times;</button>
+				<h2 id="info-title">FDF JS <small data-i18n="info.subtitle">Wireframe in the browser · Martin Donadieu, EPITECH promo 2017</small></h2>
+				<button class="info-close" type="button" aria-label="Close" data-i18n-aria-label="info.close">&times;</button>
 			</div>
 			<div class="info-tabs" role="tablist">
-				<button type="button" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="true">About</button>
-				<button type="button" role="tab" id="tab-timeline" aria-controls="panel-timeline" aria-selected="false" tabindex="-1">Timeline</button>
-				<button type="button" role="tab" id="tab-changelog" aria-controls="panel-changelog" aria-selected="false" tabindex="-1">Changelog</button>
+				<button type="button" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="true" data-i18n="tab.about">About</button>
+				<button type="button" role="tab" id="tab-timeline" aria-controls="panel-timeline" aria-selected="false" tabindex="-1" data-i18n="tab.timeline">Timeline</button>
+				<button type="button" role="tab" id="tab-changelog" aria-controls="panel-changelog" aria-selected="false" tabindex="-1" data-i18n="tab.changelog">Changelog</button>
 			</div>
 			<div class="info-body">
 				<section id="panel-about" role="tabpanel" aria-labelledby="tab-about">
+					<div class="i18n-block" lang="en">
 					<div class="info-facts">
 						<div><b>EPITECH 1st year</b><span>Graphics module</span></div>
 						<div><b>November 2014</b><span>When the FDF project ran</span></div>
@@ -106,9 +111,41 @@
 						<li><b>Surface on/off</b>: switch between the colored surface and the classic wireframe only.</li>
 						<li><b>Keyboard</b>: <kbd>i</kbd> opens this panel, <kbd>Esc</kbd> closes it.</li>
 					</ul>
+					</div>
+					<div class="i18n-block" lang="fr">
+					<div class="info-facts">
+						<div><b>EPITECH 1re année</b><span>Module infographie</span></div>
+						<div><b>Novembre 2014</b><span>Période du projet FDF</span></div>
+						<div><b>Montpellier</b><span>Campus EPITECH</span></div>
+						<div><b>Promo 2017</b><span>Martin Donadieu</span></div>
+					</div>
+
+					<h3>L&rsquo;exercice : FDF, &laquo; fil de fer &raquo;</h3>
+					<p>FDF (pour <em>fil de fer</em>) est un projet du module d&rsquo;infographie de première année à EPITECH. Les étudiants écrivent un programme en C, avec la bibliothèque graphique MinilibX, qui lit un fichier <code>.fdf</code> et le dessine sous forme de paysage 3D en fil de fer. À EPITECH Montpellier, il s&rsquo;est déroulé vers novembre 2014.</p>
+
+					<h3>Pourquoi cette version JavaScript</h3>
+					<p>Martin Donadieu a créé cette démonstration en novembre 2014 pour les élèves de première année d&rsquo;EPITECH Montpellier, afin de rendre l&rsquo;objectif du projet plus visuel : charger une carte, la faire tourner et voir ce que leur propre programme doit dessiner. Elle tourne dans le navigateur avec <a href="https://threejs.org/" target="_blank" rel="noopener">Three.js</a>.</p>
+
+					<h3>Le format <code>.fdf</code></h3>
+					<p>Une grille d&rsquo;altitudes séparées par des espaces, une ligne par rangée. Un point peut avoir une couleur : <code>altitude,0xRRGGBB</code>.</p>
+<pre>0  0  0  0  0
+0 10 10 10  0
+0 10 20,0xFF0000 10  0
+0 10 10 10  0
+0  0  0  0  0</pre>
+
+					<h3>Utilisation</h3>
+					<ul>
+						<li><b>Menu</b> : choisissez un exemple, ou collez votre carte dans <em>Données</em> puis cliquez sur <em>Afficher</em>.</li>
+						<li><b>Souris</b> : glisser pour tourner, molette pour zoomer, clic droit glissé pour déplacer.</li>
+						<li><b>Surface oui/non</b> : passe de la surface colorée au fil de fer classique seul.</li>
+						<li><b>Clavier</b> : <kbd>i</kbd> ouvre ce panneau, <kbd>Échap</kbd> le ferme.</li>
+					</ul>
+					</div>
 				</section>
 
 				<section id="panel-timeline" role="tabpanel" aria-labelledby="tab-timeline" hidden>
+					<div class="i18n-block" lang="en">
 					<ol class="timeline">
 						<li>
 							<time datetime="2014-11-18">18 November 2014</time>
@@ -128,12 +165,38 @@
 						</li>
 						<li class="now">
 							<time datetime="2026-12-18">18 December 2026</time>
-							<strong>2026 update</strong>: much faster loading and rendering, a new look when zoomed out, and this info panel. See the Changelog tab.
+							<strong>2026 update</strong>: much faster loading and rendering, a new look when zoomed out, this info panel and the French/English switch. See the Changelog tab.
 						</li>
 					</ol>
+					</div>
+					<div class="i18n-block" lang="fr">
+					<ol class="timeline">
+						<li>
+							<time datetime="2014-11-18">18 novembre 2014</time>
+							<strong>Première version</strong> : &laquo; commit beta 1 &raquo; et création du dépôt GitHub, pendant le projet FDF de première année à EPITECH Montpellier.
+						</li>
+						<li>
+							<time datetime="2015-02-15">15 février 2015</time>
+							<strong>v2, &laquo; final version of fdf &raquo;</strong> : ajout des cartes d&rsquo;exemple (Simple, Simple XXL, Simple en couleur, 42, Vallée, Ski, Beethoven, Vase).
+						</li>
+						<li>
+							<time datetime="2016-02-02">2&ndash;3 février 2016</time>
+							<strong>Publication sur GitHub Pages</strong> à l&rsquo;adresse <a href="http://riderx.github.io/fdf-js/" target="_blank" rel="noopener">riderx.github.io/fdf-js</a>, passage à Three.js r73, capture d&rsquo;écran ajoutée au README.
+						</li>
+						<li>
+							<time datetime="2016-07-04">4 juillet 2016</time>
+							<strong>README</strong> mis à jour pour mentionner les élèves de première année d&rsquo;EPITECH Montpellier.
+						</li>
+						<li class="now">
+							<time datetime="2026-12-18">18 décembre 2026</time>
+							<strong>Mise à jour 2026</strong> : chargement et affichage bien plus rapides, nouveau rendu en vue éloignée, ce panneau d&rsquo;infos et la version anglaise. Voir l&rsquo;onglet Changements.
+						</li>
+					</ol>
+					</div>
 				</section>
 
 				<section id="panel-changelog" role="tabpanel" aria-labelledby="tab-changelog" hidden>
+					<div class="i18n-block" lang="en">
 					<div class="change">
 						<h4>18 December 2026 &middot; Speed</h4>
 						<ul>
@@ -160,8 +223,42 @@
 						<h4>18 December 2026 &middot; Site</h4>
 						<ul>
 							<li><span class="tag">new</span>This Info panel: the exercise, the project timeline and this changelog.</li>
+							<li><span class="tag">new</span>English by default, with an FR / EN button to switch language.</li>
 							<li><span class="tag">new</span>Timing overlay (bottom left) showing how long each map takes to load.</li>
 						</ul>
+					</div>
+					</div>
+					<div class="i18n-block" lang="fr">
+					<div class="change">
+						<h4>18 décembre 2026 &middot; Vitesse</h4>
+						<ul>
+							<li><span class="tag perf">perf</span>Les cartes d&rsquo;exemple ne sont chargées qu&rsquo;au clic : la page passe de <b>3,4&nbsp;Mo à 0,5&nbsp;Mo</b> à télécharger.</li>
+							<li><span class="tag perf">perf</span>Nouvelle lecture en une seule passe : la carte Ski (360&times;480) est lue et construite en <b>12&nbsp;ms environ au lieu de 158&nbsp;ms</b>.</li>
+							<li><span class="tag perf">perf</span>Chaque point n&rsquo;est stocké qu&rsquo;une fois et toutes les arêtes sont dessinées en un seul appel : deux fois moins de mémoire GPU.</li>
+							<li><span class="tag perf">perf</span>La scène n&rsquo;est redessinée que quand la vue change : presque aucun usage CPU ou GPU au repos.</li>
+							<li><span class="tag fix">fix</span>Afficher une nouvelle carte ne fait plus fuir la mémoire GPU.</li>
+							<li><span class="tag fix">fix</span>Les couleurs étaient envoyées entre 0 et 255 au lieu de 0 et 1, ce qui rendait tous les points colorés blancs. Corrigé.</li>
+							<li><span class="tag fix">fix</span>Les cartes avec plusieurs espaces entre les valeurs ou des lignes de longueurs différentes sont lues correctement.</li>
+						</ul>
+					</div>
+					<div class="change">
+						<h4>18 décembre 2026 &middot; Rendu</h4>
+						<ul>
+							<li><span class="tag look">rendu</span>Surface colorée et éclairée sous le fil de fer : le relief se lit à toute distance.</li>
+							<li><span class="tag look">rendu</span>Le fil de fer s&rsquo;estompe quand on dézoome : on voit la forme et les couleurs au lieu d&rsquo;une grille qui scintille.</li>
+							<li><span class="tag look">rendu</span>La caméra cadre automatiquement chaque carte : plus besoin de dézoomer.</li>
+							<li><span class="tag look">rendu</span>Les cartes sans couleurs sont colorées selon l&rsquo;altitude, du bleu des vallées au blanc des sommets.</li>
+							<li><span class="tag look">rendu</span>Brouillard gris supprimé ; nouveau bouton <em>Surface oui/non</em> pour le fil de fer classique.</li>
+						</ul>
+					</div>
+					<div class="change">
+						<h4>18 décembre 2026 &middot; Site</h4>
+						<ul>
+							<li><span class="tag">nouveau</span>Ce panneau d&rsquo;infos : l&rsquo;exercice, l&rsquo;historique du projet et ces changements.</li>
+							<li><span class="tag">nouveau</span>Site en anglais par défaut, avec un bouton FR / EN pour changer de langue.</li>
+							<li><span class="tag">nouveau</span>Indicateur de temps (en bas à gauche) qui montre la durée de chargement de chaque carte.</li>
+						</ul>
+					</div>
 					</div>
 				</section>
 			</div>

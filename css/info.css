@@ -279,3 +279,23 @@ kbd {
 .tag.fix { background: #c7663a; }
 .tag.perf { background: #3a7ec7; }
 .tag.look { background: #8a5ac7; }
+
+/* Top-right buttons: language switch + info */
+.top-actions {
+	position: fixed;
+	top: 3px;
+	right: 8px;
+	z-index: 101; /* above the sidebar layout (.st-pusher: 99, .st-menu: 100) */
+	display: flex;
+	gap: 4px;
+}
+
+.top-actions .info-btn {
+	position: static;
+}
+
+/* Language blocks: only the active language is shown. */
+html[lang="en"] .i18n-block[lang="fr"],
+html[lang="fr"] .i18n-block[lang="en"] {
+	display: none;
+}
