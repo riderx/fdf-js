@@ -42,11 +42,18 @@
 	openBtn.addEventListener('click', function () { open(); });
 	dialog.querySelector('.info-close').addEventListener('click', function () { dialog.close(); });
 
-	// Close on a click outside the panel (on the backdrop).
-	dialog.addEventListener('click', function (e) {
+	// Close on a click on the backdrop. Both the press and the release must
+	// be outside the panel, so a text selection dragged out of it does not close it.
+	function outside(e) {
 		var r = dialog.getBoundingClientRect();
-		if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom))
+		return e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+	}
+	var pressedOutside = false;
+	dialog.addEventListener('mousedown', function (e) { pressedOutside = outside(e); });
+	dialog.addEventListener('click', function (e) {
+		if (pressedOutside && outside(e))
 			dialog.close();
+		pressedOutside = false;
 	});
 
 	document.addEventListener('keydown', function (e) {

@@ -52,6 +52,13 @@ function init() {
 	controls = new THREE.OrbitControls(camera, renderer.domElement);
 	controls.addEventListener('change', requestRender);
 	controls.zoomSpeed = 1.5;
+	// OrbitControls pans with the arrow keys from a window listener. Turn that
+	// off while typing or while a dialog is open (capture runs first).
+	window.addEventListener('keydown', function (e) {
+		var tag = (e.target && e.target.tagName || '').toLowerCase(),
+			dialog = document.querySelector('dialog[open]');
+		controls.noKeys = !!dialog || tag === 'textarea' || tag === 'input' || tag === 'select';
+	}, true);
 
 	window.addEventListener('resize', function () {
 		renderer.setSize(window.innerWidth, viewHeight());
@@ -133,6 +140,7 @@ function deletefdf() {
 
 function EmptyData() {
 	var file = document.getElementById('filefdf');
+	loadSeq++;          // a map still downloading must not come back
 	file.value = '';
 	setPlaceholder(null);
 	setStatus(null);
@@ -182,7 +190,11 @@ function parseFDF(text) {
 
 	while (i < len) {
 		ch = text.charCodeAt(i);
-		if (ch === 10) {                        // \n: end of row
+		if (ch === 13 && text.charCodeAt(i + 1) === 10) {  // \r\n: let \n end the row
+			i++;
+			continue;
+		}
+		if (ch === 10 || ch === 13) {           // \n, or a lone \r (old Mac files): end of row
 			if (cur > 0) {
 				rowLens.push(cur);
 				if (cur > cols)
@@ -192,7 +204,7 @@ function parseFDF(text) {
 			i++;
 			continue;
 		}
-		if (ch === 32 || ch === 9 || ch === 13) {   // space, tab, \r
+		if (isBlank(ch)) {
 			i++;
 			continue;
 		}
@@ -225,7 +237,7 @@ function parseFDF(text) {
 			}
 		}
 		// Skip anything unexpected until the next separator.
-		while (i < len && (ch = text.charCodeAt(i)) !== 32 && ch !== 10 && ch !== 9 && ch !== 13)
+		while (i < len && (ch = text.charCodeAt(i)) !== 10 && ch !== 13 && !isBlank(ch))
 			i++;
 
 		H.push(digits ? (neg ? -v : v) : 0);
@@ -250,6 +262,11 @@ function parseFDF(text) {
 		}
 	}
 	return { rows: rows, cols: cols, rowLen: rowLen, heights: heights, colors: colors, hasColor: hasColor };
+}
+
+/* Space, tab, vertical tab, form feed, no-break space, byte order mark. */
+function isBlank(ch) {
+	return ch === 32 || ch === 9 || ch === 11 || ch === 12 || ch === 0xa0 || ch === 0xfeff;
 }
 
 function hexDigit(ch) {
@@ -439,16 +456,30 @@ function toggleSurface() {
  * Parse text and replace the scene's fdf with it.
  */
 function renderText(text, label) {
-	var t0 = performance.now(),
-		map = parseFDF(text),
-		t1 = performance.now();
+	var t0 = performance.now(), map, next, t1;
 
-	deletefdf();
-	if (map.rows === 0 || map.cols === 0) {
-		setStatus('status.empty');
+	// Build the new map first: if that fails, the current one stays on screen.
+	try {
+		map = parseFDF(text);
+		t1 = performance.now();
+		if (map.rows === 0 || map.cols === 0) {
+			setStatus('status.empty');
+			return;
+		}
+		if (map.rows * map.cols < 2) {
+			setStatus('status.tooSmall');
+			return;
+		}
+		next = buildMesh(map);
+	} catch (err) {
+		setStatus('status.invalid', { error: err.message });
+		if (window.console)
+			console.error(err);
 		return;
 	}
-	mesh = buildMesh(map);
+
+	deletefdf();
+	mesh = next;
 	scene.add(mesh);
 	var t2 = performance.now();
 	fitCamera(mesh.userData.bounds);
@@ -469,8 +500,10 @@ function renderText(text, label) {
  */
 function renderfdf() {
 	var file = document.getElementById('filefdf');
-	if (file.value)
+	if (file.value) {
+		loadSeq++;      // the typed map wins over a map still downloading
 		renderText(file.value, { key: 'status.textarea' });
+	}
 	else if (placeholderMsg)
 		setStatus('status.already', { text: placeholderMsg });
 	else
@@ -481,11 +514,13 @@ function renderfdf() {
  * Load an example map on demand. The big maps are not copied into the
  * textarea (a 2 MB textarea is slow); only a note is shown.
  */
-var INLINE_LIMIT = 50000;
+var INLINE_LIMIT = 50000,
+	loadSeq = 0;     // only the latest click may render (fetches can finish out of order)
 
 function loadModel(name) {
 	var file = document.getElementById('filefdf'),
 		label = { key: 'model.' + name },
+		seq = ++loadSeq,
 		t0 = performance.now();
 	setStatus('status.loading', { name: label });
 	fetch('models/' + name + '.fdf')
@@ -495,6 +530,8 @@ function loadModel(name) {
 			return res.text();
 		})
 		.then(function (text) {
+			if (seq !== loadSeq)
+				return;
 			var fetchMs = (performance.now() - t0).toFixed(0);
 			if (text.length <= INLINE_LIMIT) {
 				file.value = text;
@@ -506,6 +543,8 @@ function loadModel(name) {
 			renderText(text, { key: 'status.fetched', vars: { name: label, ms: fetchMs } });
 		})
 		.catch(function (err) {
+			if (seq !== loadSeq)
+				return;
 			setStatus('status.error', { name: label, error: err.message });
 		});
 }

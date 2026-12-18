@@ -55,7 +55,7 @@
 						</div>
 						<div style="vertical-align:middle;display:table-cell;">
 						<h1 style="margin-top: 0px;" data-i18n-html="header.title">Wireframe in JS <span>by Martin DONADIEU</span></h1>
-						<div id="fdf-status" style="position:fixed;left:8px;bottom:8px;z-index:2;color:#ddd;font:12px/1.4 monospace;pointer-events:none;"></div>
+						<div id="fdf-status" role="status" aria-live="polite" style="position:fixed;left:8px;bottom:8px;z-index:2;color:#ddd;font:12px/1.4 monospace;pointer-events:none;"></div>
 						</div>
 						<div class="main clearfix" >
 							<div id="container"></div>
@@ -66,7 +66,7 @@
 			</div><!-- /st-pusher -->
 		</div><!-- /st-container -->
 		<div class="top-actions">
-			<button id="lang-btn" class="info-btn" type="button" onclick="I18N.toggle()" data-i18n="lang.button" data-i18n-title="lang.buttonTitle">FR</button>
+			<button id="lang-btn" class="info-btn" type="button" onclick="I18N.toggle()" data-i18n="lang.button" data-i18n-title="lang.buttonTitle" data-i18n-aria-label="lang.buttonTitle" data-i18n-lang="lang.code" aria-label="Passer en français" lang="fr">FR</button>
 			<button id="info-btn" class="info-btn" type="button" aria-haspopup="dialog" data-i18n="info.open" data-i18n-title="info.openTitle">Info</button>
 		</div>
 
@@ -81,7 +81,7 @@
 				<button type="button" role="tab" id="tab-changelog" aria-controls="panel-changelog" aria-selected="false" tabindex="-1" data-i18n="tab.changelog">Changelog</button>
 			</div>
 			<div class="info-body">
-				<section id="panel-about" role="tabpanel" aria-labelledby="tab-about">
+				<section id="panel-about" role="tabpanel" aria-labelledby="tab-about" tabindex="0">
 					<div class="i18n-block" lang="en">
 					<div class="info-facts">
 						<div><b>EPITECH 1st year</b><span>Graphics module</span></div>
@@ -144,7 +144,7 @@
 					</div>
 				</section>
 
-				<section id="panel-timeline" role="tabpanel" aria-labelledby="tab-timeline" hidden>
+				<section id="panel-timeline" role="tabpanel" aria-labelledby="tab-timeline" tabindex="0" hidden>
 					<div class="i18n-block" lang="en">
 					<ol class="timeline">
 						<li>
@@ -195,7 +195,7 @@
 					</div>
 				</section>
 
-				<section id="panel-changelog" role="tabpanel" aria-labelledby="tab-changelog" hidden>
+				<section id="panel-changelog" role="tabpanel" aria-labelledby="tab-changelog" tabindex="0" hidden>
 					<div class="i18n-block" lang="en">
 					<div class="change">
 						<h4>18 December 2026 &middot; Speed</h4>

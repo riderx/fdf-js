@@ -5,6 +5,7 @@
  *  - data-i18n-html="key"       -> element HTML (trusted strings below only)
  *  - data-i18n-title="key"      -> title attribute
  *  - data-i18n-aria-label="key" -> aria-label attribute
+ *  - data-i18n-lang="key"       -> lang attribute (text written in another language)
  *  - class="i18n-block" lang="en|fr" -> whole blocks, shown for their language
  *
  * The choice is kept in localStorage; ?lang=fr or ?lang=en in the URL wins.
@@ -41,7 +42,10 @@
 			'tab.changelog': 'Changelog',
 			'lang.button': 'FR',
 			'lang.buttonTitle': 'Passer en français',
+			'lang.code': 'fr',
 			'status.empty': 'Nothing to render: no data.',
+			'status.tooSmall': 'Nothing to draw: a map needs at least 2 points.',
+			'status.invalid': 'Could not render this map: {error}',
 			'status.paste': 'Paste fdf data in the Data box first.',
 			'status.already': '{text} (already rendered)',
 			'status.loading': 'Loading {name}...',
@@ -80,7 +84,10 @@
 			'tab.changelog': 'Changements',
 			'lang.button': 'EN',
 			'lang.buttonTitle': 'Switch to English',
+			'lang.code': 'en',
 			'status.empty': 'Rien à afficher : aucune donnée.',
+			'status.tooSmall': 'Rien à dessiner : une carte doit avoir au moins 2 points.',
+			'status.invalid': 'Impossible d\'afficher cette carte : {error}',
 			'status.paste': 'Collez d\'abord une carte fdf dans le champ Données.',
 			'status.already': '{text} (déjà affichée)',
 			'status.loading': 'Chargement de {name}...',
@@ -118,6 +125,7 @@
 		each('[data-i18n-html]', function (el) { el.innerHTML = t(el.getAttribute('data-i18n-html')); });
 		each('[data-i18n-title]', function (el) { el.title = t(el.getAttribute('data-i18n-title')); });
 		each('[data-i18n-aria-label]', function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria-label'))); });
+		each('[data-i18n-lang]', function (el) { el.setAttribute('lang', t(el.getAttribute('data-i18n-lang'))); });
 		listeners.forEach(function (fn) { fn(lang); });
 	}
 
