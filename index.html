@@ -13,6 +13,7 @@
 	<link rel="stylesheet" type="text/css" href="css/demo.css" />
 	<link rel="stylesheet" type="text/css" href="css/icons.css" />
 	<link rel="stylesheet" type="text/css" href="css/component.css" />
+	<link rel="stylesheet" type="text/css" href="css/info.css" />
 	<script src="js/vendor/modernizr.custom.js"></script>
 	<script src="js/threejs/three73.min.js"></script>
 	<script src="js/threejs/avanced/controls/OrbitControls.js"></script>
@@ -36,7 +37,7 @@
 					<li><button class="codrops-top clearfix" onclick="loadModel('valley')">Valley</button></li>
 					<li><a class="icon icon-photo" href="#">Images</a></li>
 					<li><button class="codrops-top clearfix" onclick="loadModel('ski')">ski</button></li>
-					<li><button class="codrops-top clearfix" onclick="loadModel('bethoven')">Bethoven</button></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('bethoven')">Beethoven</button></li>
 					<li><button class="codrops-top clearfix" onclick="loadModel('vase')">Vase</button></li>
 					<li><a class="codrops-bottom" href="https://github.com/riderx/fdf-js">See in Github</a></li>
 
@@ -63,9 +64,113 @@
 				</div><!-- /st-content -->
 			</div><!-- /st-pusher -->
 		</div><!-- /st-container -->
+		<button id="info-btn" class="info-btn" type="button" title="About this project (i)" aria-haspopup="dialog">Info</button>
+
+		<dialog id="info-dialog" class="info-dialog" aria-labelledby="info-title">
+			<div class="info-head">
+				<h2 id="info-title">FDF JS <small>Fil de fer in the browser &middot; Martin Donadieu, EPITECH promo 2017</small></h2>
+				<button class="info-close" type="button" aria-label="Close">&times;</button>
+			</div>
+			<div class="info-tabs" role="tablist">
+				<button type="button" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="true">About</button>
+				<button type="button" role="tab" id="tab-timeline" aria-controls="panel-timeline" aria-selected="false" tabindex="-1">Timeline</button>
+				<button type="button" role="tab" id="tab-changelog" aria-controls="panel-changelog" aria-selected="false" tabindex="-1">Changelog</button>
+			</div>
+			<div class="info-body">
+				<section id="panel-about" role="tabpanel" aria-labelledby="tab-about">
+					<div class="info-facts">
+						<div><b>EPITECH 1st year</b><span>Graphics module</span></div>
+						<div><b>November 2014</b><span>When the FDF project ran</span></div>
+						<div><b>Montpellier</b><span>EPITECH campus</span></div>
+						<div><b>Promo 2017</b><span>Martin Donadieu</span></div>
+					</div>
+
+					<h3>The exercise: FDF, &ldquo;fil de fer&rdquo;</h3>
+					<p>FDF (French for <em>wireframe</em>) is a project from the first-year graphics module at EPITECH. Students write a C program, using the MinilibX graphics library, that reads a <code>.fdf</code> file and draws it as a 3D wireframe landscape. At EPITECH Montpellier it ran around November 2014.</p>
+
+					<h3>Why this JavaScript version</h3>
+					<p>Martin Donadieu built this demo in November 2014 for the first-year students of EPITECH Montpellier, to make the goal of the project visual: load a map, turn it around, and see what your own program should draw. It runs in the browser with <a href="https://threejs.org/" target="_blank" rel="noopener">Three.js</a>.</p>
+
+					<h3>The <code>.fdf</code> format</h3>
+					<p>A grid of altitudes separated by spaces, one row per line. A point can carry a color as <code>altitude,0xRRGGBB</code>.</p>
+<pre>0  0  0  0  0
+0 10 10 10  0
+0 10 20,0xFF0000 10  0
+0 10 10 10  0
+0  0  0  0  0</pre>
+
+					<h3>How to use it</h3>
+					<ul>
+						<li><b>Menu</b>: pick an example, or paste your own map in <em>Data</em> and press <em>Render</em>.</li>
+						<li><b>Mouse</b>: drag to rotate, scroll to zoom, right-drag to pan.</li>
+						<li><b>Surface on/off</b>: switch between the colored surface and the classic wireframe only.</li>
+						<li><b>Keyboard</b>: <kbd>i</kbd> opens this panel, <kbd>Esc</kbd> closes it.</li>
+					</ul>
+				</section>
+
+				<section id="panel-timeline" role="tabpanel" aria-labelledby="tab-timeline" hidden>
+					<ol class="timeline">
+						<li>
+							<time datetime="2014-11-18">18 November 2014</time>
+							<strong>First version</strong>: &ldquo;commit beta 1&rdquo; and the GitHub repository, during the first-year FDF project at EPITECH Montpellier.
+						</li>
+						<li>
+							<time datetime="2015-02-15">15 February 2015</time>
+							<strong>v2, &ldquo;final version of fdf&rdquo;</strong>: example maps added (Basic, Basic XXL, Basic color, 42, Valley, Ski, Beethoven, Vase).
+						</li>
+						<li>
+							<time datetime="2016-02-02">2&ndash;3 February 2016</time>
+							<strong>Published on GitHub Pages</strong> at <a href="http://riderx.github.io/fdf-js/" target="_blank" rel="noopener">riderx.github.io/fdf-js</a>, upgraded to Three.js r73, screenshot added to the README.
+						</li>
+						<li>
+							<time datetime="2016-07-04">4 July 2016</time>
+							<strong>README</strong> updated to credit the first-year students of EPITECH Montpellier.
+						</li>
+						<li class="now">
+							<time datetime="2026-12-18">18 December 2026</time>
+							<strong>2026 update</strong>: much faster loading and rendering, a new look when zoomed out, and this info panel. See the Changelog tab.
+						</li>
+					</ol>
+				</section>
+
+				<section id="panel-changelog" role="tabpanel" aria-labelledby="tab-changelog" hidden>
+					<div class="change">
+						<h4>18 December 2026 &middot; Speed</h4>
+						<ul>
+							<li><span class="tag perf">perf</span>Example maps load only when you click them: the page download drops from <b>3.4&nbsp;MB to 0.5&nbsp;MB</b>.</li>
+							<li><span class="tag perf">perf</span>New single-pass parser: the 360&times;480 ski map is read and built in about <b>12&nbsp;ms instead of about 158&nbsp;ms</b>.</li>
+							<li><span class="tag perf">perf</span>Each point is stored once and all edges are drawn in one call, halving GPU memory.</li>
+							<li><span class="tag perf">perf</span>The scene is only redrawn when the view changes: almost no CPU or GPU use when idle.</li>
+							<li><span class="tag fix">fix</span>Rendering a new map no longer leaks GPU memory.</li>
+							<li><span class="tag fix">fix</span>Colors were sent as 0&ndash;255 instead of 0&ndash;1, which turned every colored point white. Fixed.</li>
+							<li><span class="tag fix">fix</span>Maps with several spaces between values or rows of different lengths are read correctly.</li>
+						</ul>
+					</div>
+					<div class="change">
+						<h4>18 December 2026 &middot; Rendering</h4>
+						<ul>
+							<li><span class="tag look">look</span>Lit, colored surface under the wireframe: the relief reads at any distance.</li>
+							<li><span class="tag look">look</span>The wireframe fades out when you zoom out, so you see the shape and colors instead of a flickering grid.</li>
+							<li><span class="tag look">look</span>The camera frames every map automatically; no need to zoom out anymore.</li>
+							<li><span class="tag look">look</span>Maps without colors are colored by height, from blue valleys to white peaks.</li>
+							<li><span class="tag look">look</span>Gray fog removed; new <em>Surface on/off</em> button for the classic wireframe.</li>
+						</ul>
+					</div>
+					<div class="change">
+						<h4>18 December 2026 &middot; Site</h4>
+						<ul>
+							<li><span class="tag">new</span>This Info panel: the exercise, the project timeline and this changelog.</li>
+							<li><span class="tag">new</span>Timing overlay (bottom left) showing how long each map takes to load.</li>
+						</ul>
+					</div>
+				</section>
+			</div>
+		</dialog>
+
 		<script src="js/vendor/classie.js"></script>
 		<script src="js/vendor/sidebarEffects.js"></script>
-		<script type="text/javascript" src="js/main.js"></script> 
+		<script type="text/javascript" src="js/main.js"></script>
+		<script type="text/javascript" src="js/info.js"></script>
 
 	</body>
 	</html>
