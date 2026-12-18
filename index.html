@@ -16,29 +16,28 @@
 	<script src="js/vendor/modernizr.custom.js"></script>
 	<script src="js/threejs/three73.min.js"></script>
 	<script src="js/threejs/avanced/controls/OrbitControls.js"></script>
-	<script src="js/threex-v0/THREEx.WindowResize.js"></script>
 </head>
 <body>
 	<div id="st-container" class="st-container">
 		<nav class="st-menu st-effect-11" id="menu-11">
 			<h2 class="icon icon-lab">Upload File</h2>
-			<ul >//style="overflow:hidden;overflow-y:hidden; overflow-y:scroll;">
+			<ul>
 				<li><a class="icon icon-data" href="#">Data <textarea id = "filefdf" style="width:55%;" rows="1"></textarea></a>
 				</li>
 				<li>
-					<button class="codrops-top clearfix" onclick="deletefdf();renderfdf();update()">Render</button></li>
-					<li><button class="codrops-top clearfix" onclick="EmptyData();deletefdf();update()">Remove</button></li>
+					<button class="codrops-top clearfix" onclick="renderfdf()">Render</button></li>
+					<li><button class="codrops-top clearfix" onclick="EmptyData();deletefdf()">Remove</button></li>
 					<li><a class="icon icon-wallet" href="#">Basic examples</a></li>
-					<li><button class="codrops-top clearfix" onclick="pushBasic()">Basic</button></li>
-					<li><button class="codrops-top clearfix" onclick="pushBasicXXL()">Basic XXL</button></li>
-					<li><button class="codrops-top clearfix" onclick="pushBasicColor()">Basic color</button></li>
-					<li><button class="codrops-top clearfix" onclick="push42colors()">42 + colors</button></li>
-					<li><button class="codrops-top clearfix" onclick="pushValley()">Valley</button></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('basic')">Basic</button></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('basicxxl')">Basic XXL</button></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('basic_color')">Basic color</button></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('42colors')">42 + colors</button></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('valley')">Valley</button></li>
 					<li><a class="icon icon-photo" href="#">Images (please dezoom)</a></li>
-					<li><button class="codrops-top clearfix" onclick="pushSki()">ski</button></li>
-					<li><button class="codrops-top clearfix" onclick="pushBethoven()">Bethoven</button></li>
-					<li><button class="codrops-top clearfix" onclick="pushVase()">Vase</button></li>
-					<li><a lass="codrops-bottom" href="https://github.com/riderx/fdf-js">See in Github</a></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('ski')">ski</button></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('bethoven')">Bethoven</button></li>
+					<li><button class="codrops-top clearfix" onclick="loadModel('vase')">Vase</button></li>
+					<li><a class="codrops-bottom" href="https://github.com/riderx/fdf-js">See in Github</a></li>
 
 				</ul>
 			</nav>
@@ -53,6 +52,7 @@
 						</div>
 						<div style="vertical-align:middle;display:table-cell;">
 						<h1 style="margin-top: 0px;">Fil de fer en Js <span>par Martin DONADIEU</span></h1>
+						<div id="fdf-status" style="position:fixed;left:8px;bottom:8px;z-index:2;color:#ddd;font:12px/1.4 monospace;pointer-events:none;"></div>
 						</div>
 						<div class="main clearfix" >
 							<div id="container"></div>
@@ -65,12 +65,6 @@
 		<script src="js/vendor/classie.js"></script>
 		<script src="js/vendor/sidebarEffects.js"></script>
 		<script type="text/javascript" src="js/main.js"></script> 
-		<script type="text/javascript" src="js/model/files.js"></script> 
-		<script type="text/javascript" src="js/model/bethoven.js"></script> 
-		<script type="text/javascript" src="js/model/basicxxl.js"></script> 
-		<script type="text/javascript" src="js/model/basic_color.js"></script> 
-		<script type="text/javascript" src="js/model/vase.js"></script> 
-		<script type="text/javascript" src="js/model/ski.js"></script> 
 
 	</body>
 	</html>

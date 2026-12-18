@@ -1,223 +1,321 @@
-var container, scene, camera, renderer, controls, stats,
-clock = new THREE.Clock(),
-windowHalfX = window.innerWidth / 2,
-windowHalfY = window.innerHeight / 2;
+/*
+ * FDF JS - wireframe renderer for .fdf height maps.
+ *
+ * Performance notes:
+ *  - Example maps live in models/*.fdf and are fetched only when clicked.
+ *  - parseFDF() is a single pass over char codes: no split/replace/regex,
+ *    no per-cell strings or objects.
+ *  - Each grid point is stored once; edges are an index buffer drawn with
+ *    THREE.LineSegments (one draw call).
+ *  - The scene is only re-rendered when something changes.
+ *  - The previous mesh's GPU buffers are disposed before a new one is added.
+ */
+var container, scene, camera, renderer, controls, mesh = null,
+	renderPending = false,
+	DEFAULT_COLOR = 0x0000ff,
+	SPACING = 40,
+	HEIGHT_SCALE = 5;
 
 init();
-animate();
+requestRender();
 
 /*
-* Init vars for Threejs 
-*/
-function init()
-{
+ * Init vars for Threejs
+ */
+function init() {
 	"use strict";
-	var SCREEN_WIDTH = window.innerWidth, SCREEN_HEIGHT = window.innerHeight,
-	VIEW_ANGLE = 45, ASPECT = SCREEN_WIDTH / SCREEN_HEIGHT, NEAR = 1, FAR = 200000;
+	var VIEW_ANGLE = 45, NEAR = 1, FAR = 200000;
 
 	scene = new THREE.Scene();
-	camera = new THREE.PerspectiveCamera( VIEW_ANGLE, ASPECT, NEAR, FAR);
+	camera = new THREE.PerspectiveCamera(VIEW_ANGLE, window.innerWidth / viewHeight(), NEAR, FAR);
 	scene.add(camera);
-	camera.position.set(0,150,400);
-	camera.lookAt(scene.position);	
+	camera.position.set(0, 150, 400);
+	camera.lookAt(scene.position);
 
-	renderer = new THREE.WebGLRenderer( {antialias:true, alpha:false} );
+	renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
 	renderer.setClearColor(0x000000, 0.9);
-	renderer.setSize(SCREEN_WIDTH, SCREEN_HEIGHT - 38);
+	renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+	renderer.setSize(window.innerWidth, viewHeight());
 
-	container = document.getElementById( 'ThreeJS' );
-	container.appendChild( renderer.domElement );
-	THREEx.WindowResize(renderer, camera);
-	controls = new THREE.OrbitControls( camera, renderer.domElement );
+	container = document.getElementById('ThreeJS');
+	container.appendChild(renderer.domElement);
+
+	controls = new THREE.OrbitControls(camera, renderer.domElement);
+	controls.addEventListener('change', requestRender);
+
+	window.addEventListener('resize', function () {
+		renderer.setSize(window.innerWidth, viewHeight());
+		camera.aspect = window.innerWidth / viewHeight();
+		camera.updateProjectionMatrix();
+		requestRender();
+	}, false);
+
 	scene.add(new THREE.AxisHelper(100));
-	scene.fog = new THREE.FogExp2( 0x333333, 0.00007 );
+	scene.fog = new THREE.FogExp2(0x333333, 0.00007);
+}
+
+function viewHeight() {
+	return Math.max(1, window.innerHeight - 38);
 }
 
 /*
-* Clean a scene 
-*/
-function deletefdf()
-{
-	if (scene) {
-		delete scene;
-		scene = new THREE.Scene();
-		scene.add(camera);
-		scene.add(new THREE.AxisHelper(100));
-		scene.fog = new THREE.FogExp2( 0x333333, 0.00007 );
+ * Render on demand: at most one frame per animation tick, only when needed.
+ */
+function requestRender() {
+	if (renderPending)
+		return;
+	renderPending = true;
+	requestAnimationFrame(function () {
+		renderPending = false;
+		renderer.render(scene, camera);
+	});
+}
+
+/* Kept for the existing onclick handlers in index.html. */
+function update() {
+	requestRender();
+}
+
+/*
+ * Remove the current fdf from the scene and free its GPU memory.
+ */
+function deletefdf() {
+	if (mesh) {
+		scene.remove(mesh);
+		mesh.geometry.dispose();
+		mesh.material.dispose();
+		mesh = null;
 	}
+	requestRender();
+}
+
+function EmptyData() {
+	var file = document.getElementById('filefdf');
+	file.value = '';
+	file.placeholder = '';
+	setStatus('');
+}
+
+function setStatus(text) {
+	var el = document.getElementById('fdf-status');
+	if (el)
+		el.textContent = text;
 }
 
 /*
-* Transform hexadecimal color to RGB color 
-*/
-function hexToRGB(hex){
-	if (hex.search("0x") !== -1)
-		hex = hex.replace("0x", "");
-	if (hex.search("#") !== -1)
-		hex = hex.replace("#", "");
+ * Parse an fdf text in one pass.
+ * Cells are separated by any whitespace, rows by "\n" (CRLF accepted).
+ * A cell is "<int>" or "<int>,<hex color>" with an optional 0x / # prefix.
+ * Rows may have different lengths (ragged maps); missing cells are skipped.
+ *
+ * Returns { rows, cols, rowLen: Int32Array, heights: Float32Array,
+ *           colors: Int32Array }, with heights/colors laid out row-major
+ * as rows * cols (unused cells of short rows are left at 0).
+ */
+function parseFDF(text) {
+	"use strict";
+	var len = text.length, i = 0, ch,
+		H = [], C = [], rowLens = [], cur = 0, cols = 0;
 
-	var R = parseInt(hex.slice(0,2), 16),
-	G = parseInt(hex.slice(2,4), 16),
-	B = parseInt(hex.slice(4,6), 16);
-
-	if (R === "NaN" || G === "NaN" || B === "NaN")
-		console.log("nanisme");
-	R = (R === "NaN") ? 0: R;
-	G = (G === "NaN") ? 0: G;
-	B = (B === "NaN") ? 0: B;
-	return {r: R,g: G,b: B};
-}
-
-/*
-* Add new position in the scene 
-*/
-function add_positions (positions, u, xFact, yFact, j, i, z) {
-	positions[ u * 3 ] = xFact + (40* j);
-	positions[ u * 3 + 1 ] = z*5;
-	positions[ u * 3 + 2 ] = yFact + (40* i);
-	return positions;
-}
-
-/*
-* Add specifiq color for position in the scene 
-*/
-function add_colors (colors, u, hexColor) {
-	var clr = hexToRGB(hexColor);
-	colors[ u * 3 ] = clr.r;
-	colors[ u * 3 + 1 ] = clr.g;
-	colors[ u * 3 + 2 ] = clr.b;
-	return colors;
-}
-
-/*
-* Parse a fdf file 
-*/
-function get_fdf_file() {
-	var map = [],
-	file_fdf = document.getElementById( 'filefdf' ).value;
-	file_fdf = file_fdf.replace(/  /g, " ");	
-	if (file_fdf.search("\n") !== -1)
-	{
-		var fdfline = file_fdf.split("\n");
-		for (var i = 0; i < fdfline.length; i++) {
-			if (fdfline[i].search(" ") !== -1)
-				map.push(fdfline[i].split(" "));
-			else {
-				console.log("ligne invalide n:" + i + " (pas d'espaces)");
+	while (i < len) {
+		ch = text.charCodeAt(i);
+		if (ch === 10) {                        // \n: end of row
+			if (cur > 0) {
+				rowLens.push(cur);
+				if (cur > cols)
+					cols = cur;
+				cur = 0;
 			}
-			
+			i++;
+			continue;
+		}
+		if (ch === 32 || ch === 9 || ch === 13) {   // space, tab, \r
+			i++;
+			continue;
+		}
+
+		var neg = false, v = 0, digits = 0, color = DEFAULT_COLOR;
+		if (ch === 45 || ch === 43) {           // - or +
+			neg = ch === 45;
+			i++;
+		}
+		while (i < len && (ch = text.charCodeAt(i)) >= 48 && ch <= 57) {
+			v = v * 10 + (ch - 48);
+			i++;
+			digits++;
+		}
+		if (i < len && ch === 44) {             // ",color"
+			i++;
+			if (text.charCodeAt(i) === 48 && (text.charCodeAt(i + 1) | 32) === 120)
+				i += 2;                         // 0x / 0X
+			else if (text.charCodeAt(i) === 35)
+				i++;                            // #
+			var c = 0, n = 0, d;
+			while (i < len && (d = hexDigit(text.charCodeAt(i))) >= 0) {
+				c = c * 16 + d;
+				i++;
+				n++;
+			}
+			if (n > 0)
+				color = c & 0xffffff;
+		}
+		// Skip anything unexpected until the next separator.
+		while (i < len && (ch = text.charCodeAt(i)) !== 32 && ch !== 10 && ch !== 9 && ch !== 13)
+			i++;
+
+		H.push(digits ? (neg ? -v : v) : 0);
+		C.push(color);
+		cur++;
+	}
+	if (cur > 0) {
+		rowLens.push(cur);
+		if (cur > cols)
+			cols = cur;
+	}
+
+	var rows = rowLens.length,
+		heights = new Float32Array(rows * cols),
+		colors = new Int32Array(rows * cols),
+		rowLen = new Int32Array(rowLens),
+		k = 0, r, j;
+	for (r = 0; r < rows; r++) {
+		for (j = 0; j < rowLen[r]; j++, k++) {
+			heights[r * cols + j] = H[k];
+			colors[r * cols + j] = C[k];
 		}
 	}
-	else
-		console.log("fichier invalide, pas de retour a la ligne");
-	return map;
+	return { rows: rows, cols: cols, rowLen: rowLen, heights: heights, colors: colors };
 }
 
+function hexDigit(ch) {
+	if (ch >= 48 && ch <= 57) return ch - 48;          // 0-9
+	ch |= 32;                                          // lower-case
+	if (ch >= 97 && ch <= 102) return ch - 87;         // a-f
+	return -1;
+}
 
 /*
-* Push in the scene the new fdf 
-*/
+ * Build a single LineSegments mesh: one vertex per grid point,
+ * edges to the right and below as an index buffer.
+ */
+function buildMesh(map) {
+	"use strict";
+	var rows = map.rows, cols = map.cols, rowLen = map.rowLen,
+		n = rows * cols,
+		positions = new Float32Array(n * 3),
+		colors = new Float32Array(n * 3),
+		xFact = -(SPACING / 2) * (cols - 1),
+		zFact = -(SPACING / 2) * (rows - 1),
+		edges = 0, r, j, p, c;
+
+	for (r = 0; r < rows; r++) {
+		edges += Math.max(0, rowLen[r] - 1);
+		if (r + 1 < rows)
+			edges += Math.min(rowLen[r], rowLen[r + 1]);
+	}
+
+	var IndexArray = n > 65535 ? Uint32Array : Uint16Array,
+		index = new IndexArray(edges * 2),
+		e = 0;
+
+	for (r = 0; r < rows; r++) {
+		var nextLen = r + 1 < rows ? rowLen[r + 1] : 0;
+		for (j = 0; j < rowLen[r]; j++) {
+			p = r * cols + j;
+			positions[p * 3] = xFact + SPACING * j;
+			positions[p * 3 + 1] = map.heights[p] * HEIGHT_SCALE;
+			positions[p * 3 + 2] = zFact + SPACING * r;
+			c = map.colors[p];
+			colors[p * 3] = ((c >> 16) & 255) / 255;
+			colors[p * 3 + 1] = ((c >> 8) & 255) / 255;
+			colors[p * 3 + 2] = (c & 255) / 255;
+			if (j + 1 < rowLen[r]) {
+				index[e++] = p;
+				index[e++] = p + 1;
+			}
+			if (j < nextLen) {
+				index[e++] = p;
+				index[e++] = p + cols;
+			}
+		}
+	}
+
+	var geometry = new THREE.BufferGeometry();
+	geometry.setIndex(new THREE.BufferAttribute(index, 1));
+	geometry.addAttribute('position', new THREE.BufferAttribute(positions, 3));
+	geometry.addAttribute('color', new THREE.BufferAttribute(colors, 3));
+	geometry.computeBoundingSphere();
+
+	return new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ vertexColors: THREE.VertexColors }));
+}
+
+/*
+ * Parse text and replace the scene's fdf with it.
+ */
+function renderText(text, label) {
+	var t0 = performance.now(),
+		map = parseFDF(text),
+		t1 = performance.now();
+
+	deletefdf();
+	if (map.rows === 0 || map.cols === 0) {
+		setStatus('Nothing to render: no data.');
+		return;
+	}
+	mesh = buildMesh(map);
+	scene.add(mesh);
+	var t2 = performance.now();
+	requestRender();
+
+	var msg = (label ? label + ': ' : '') + map.rows + ' x ' + map.cols +
+		' | parse ' + (t1 - t0).toFixed(1) + ' ms, build ' + (t2 - t1).toFixed(1) + ' ms';
+	setStatus(msg);
+	if (window.console)
+		console.log('[fdf] ' + msg);
+}
+
+/*
+ * Render button: render what is in the textarea.
+ */
 function renderfdf() {
-	var map = get_fdf_file(),
-	material_color = new THREE.LineBasicMaterial({ vertexColors: THREE.VertexColors }),
-	segments = (map.length) * (map[0].length ) * 2,
-	geometry = new THREE.BufferGeometry(),
-	positions = new Float32Array( segments * 3 ),
-	colors = new Float32Array( segments * 3 ),
-	u = 0,
-	yFact = (20 * ((map.length-1) / 2)) * -1,
-	xFact = (20 * ((map[0].length-1) / 2)) * -1;
-	var i = 0, j = 0, dotmap = [];
-	for (i = 0; i < map.length; i++) {
-		if (i % 2 === 0) {
-			for (j = 0; j < map[i].length; j++) {
-				if (map[i][j].search(",") === -1) {
-					add_positions(positions, u, xFact, yFact, j, i, map[i][j]);
-					add_colors(colors, u, "0x0000ff");
-				}
-				else {
-					dotmap = map[i][j].split(",");
-					add_positions(positions, u, xFact, yFact, j, i, dotmap[0]);
-					add_colors(colors, u, dotmap[1]);
-				}
-				u++;
-			}
-		}
-		else {
-			for (j = map[i].length - 1; j >= 0; j--) {
-				if (map[i][j].search(",") === -1) {
-					positions = add_positions(positions, u, xFact, yFact, j, i, map[i][j]);
-					add_colors(colors, u, "0x0000ff");
-				}
-				else {
-					dotmap = map[i][j].split(",");
-					add_positions(positions, u, xFact, yFact, j, i, dotmap[0]);
-					add_colors(colors, u, dotmap[1]);
-				}
-				u++;
-			}
-		}
-	}
-	for (i = 0; i < map[1].length; i++) {
-		if (i % 2 === 0) {
-			for (j = map.length - 1; j >= 0; j--) {
-				if (map[j][i] && map[j][i].search(",") === -1) {
-					add_positions(positions, u, xFact, yFact, i, j, map[j][i]);
-					add_colors(colors, u, "0x0000ff");
-				}
-				else if (map[j][i]) {
-					dotmap = map[j][i].split(",");
-					add_positions(positions, u, xFact, yFact, i, j, dotmap[0]);
-					add_colors(colors, u, dotmap[1]);
-				}
-				u++;
-			}
-		}
-		else {
-			for (j = 0; j < map.length; j++) {
-				if (map[j][i] && map[j][i].search(",") === -1) {
-					add_positions(positions, u, xFact, yFact, i, j, map[j][i]);
-					add_colors(colors, u, "0x0000ff");
-				}
-				else if (map[j][i]){
-					dotmap = map[j][i].split(",");
-					add_positions(positions, u, xFact, yFact, i, j, dotmap[0]);
-					add_colors(colors, u, dotmap[1]);
-				}
-				u++;
-			}
-		}
-	}
-	geometry.addAttribute( "position", new THREE.BufferAttribute(positions, 3) );
-	geometry.addAttribute( 'color', new THREE.BufferAttribute( colors, 3 ) );
-	mesh = new THREE.Line( geometry, material_color );
-	scene.add( mesh );
-}
-
-
-/*
-* Animate the scene 
-*/
-function animate() 
-{
-	requestAnimationFrame( animate );
-	render();		
-	update();
+	var file = document.getElementById('filefdf');
+	if (file.value)
+		renderText(file.value, 'textarea');
+	else if (file.placeholder)
+		setStatus(file.placeholder + ' (already rendered)');
+	else
+		setStatus('Paste fdf data in the Data box first.');
 }
 
 /*
-* Update the scene 
-*/
-function update()
-{
-	var delta = clock.getDelta(); 
-	controls.update();
-}
+ * Load an example map on demand. The big maps are not copied into the
+ * textarea (a 2 MB textarea is slow); only a note is shown.
+ */
+var INLINE_LIMIT = 50000;
 
-/*
-* Render the scene 
-*/
-function render() 
-{	
-	renderer.render( scene, camera );
+function loadModel(name) {
+	var file = document.getElementById('filefdf'),
+		t0 = performance.now();
+	setStatus('Loading ' + name + '...');
+	fetch('models/' + name + '.fdf')
+		.then(function (res) {
+			if (!res.ok)
+				throw new Error('HTTP ' + res.status);
+			return res.text();
+		})
+		.then(function (text) {
+			var fetchMs = (performance.now() - t0).toFixed(0);
+			if (text.length <= INLINE_LIMIT) {
+				file.value = text;
+				file.placeholder = '';
+			} else {
+				file.value = '';
+				file.placeholder = name + '.fdf (' + Math.round(text.length / 1024) + ' KB, not shown)';
+			}
+			renderText(text, name + ' (fetch ' + fetchMs + ' ms)');
+		})
+		.catch(function (err) {
+			setStatus('Could not load ' + name + ': ' + err.message +
+				'. Open the page through a web server, not file://');
+		});
 }
